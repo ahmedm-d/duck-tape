@@ -1,76 +1,129 @@
 {
-  "specialist_mode": "auto",
+  "default_provider": "adaption",
   "pools": {
-    "gemma4": {
-      "provider_env": "STEWARD_GEMMA_PROVIDER",
-      "endpoint_env": "STEWARD_GEMMA_ENDPOINT",
-      "key_env": "STEWARD_GEMMA_KEY",
-      "context_limit_env": "STEWARD_GEMMA_CONTEXT_LIMIT",
-      "serving_endpoint_env": "STEWARD_GEMMA_SERVING_ENDPOINT"
+    "steward-gemma4-pool": {
+      "endpoint_name": "steward-gemma4-pool",
+      "endpoint_header": "steward-gemma4-pool",
+      "provider_services": ["steward_adaption_acct_1", "steward_adaption_acct_4"],
+      "base_model": "google/gemma-4-31B-it"
     },
-    "qwen": {
-      "provider_env": "STEWARD_QWEN_PROVIDER",
-      "endpoint_env": "STEWARD_QWEN_ENDPOINT",
-      "key_env": "STEWARD_QWEN_KEY",
-      "context_limit_env": "STEWARD_QWEN_CONTEXT_LIMIT",
-      "serving_endpoint_env": "STEWARD_QWEN_SERVING_ENDPOINT"
+    "steward-qwen38-pool": {
+      "endpoint_name": "steward-qwen38-pool",
+      "endpoint_header": "steward-qwen38-pool",
+      "provider_services": ["steward_adaption_acct_2", "steward_adaption_acct_3", "steward_adaption_acct_4"],
+      "base_model": "Qwen/Qwen3.6-35B-A3B"
     }
   },
-  "adapters": {
+  "roles": {
     "router": {
-      "pool": "gemma4",
-      "slug": "router",
-      "model_env": "STEWARD_SPECIALIST_ROUTER_MODEL"
+      "pool": "steward-gemma4-pool",
+      "adapter": "router",
+      "model": "a7c2975d-0eeb-4ad0-ae89-c7c634e540e7",
+      "fast_model": "279b85d6-d2ed-46cd-8e23-3bf9b376b96e",
+      "base_model": "google/gemma-4-31B-it",
+      "win_rate": 0.6203,
+      "fast_win_rate": 0.7778,
+      "api_key_env": "ADAPTION_API_KEY_1",
+      "databricks_provider": "steward_adaption_acct_1"
     },
     "ticket_parser": {
-      "pool": "gemma4",
-      "slug": "ticket_parser",
-      "model_env": "STEWARD_SPECIALIST_TICKET_PARSER_MODEL"
-    },
-    "commit_pr_writer": {
-      "pool": "gemma4",
-      "slug": "commit_pr_writer",
-      "model_env": "STEWARD_SPECIALIST_COMMIT_PR_WRITER_MODEL"
-    },
-    "log_classifier": {
-      "pool": "gemma4",
-      "slug": "log_classifier",
-      "model_env": "STEWARD_SPECIALIST_LOG_CLASSIFIER_MODEL"
-    },
-    "implementer": {
-      "pool": "qwen",
-      "slug": "implementer",
-      "model_env": "STEWARD_SPECIALIST_IMPLEMENTER_MODEL"
+      "pool": "steward-gemma4-pool",
+      "adapter": "ticket_parser",
+      "model": "aa06d9dd-7c82-4919-b46d-3c279a46c212",
+      "base_model": "google/gemma-4-31B-it",
+      "win_rate": 0.574,
+      "api_key_env": "ADAPTION_API_KEY_1",
+      "databricks_provider": "steward_adaption_acct_1"
     },
     "test_writer": {
-      "pool": "qwen",
-      "slug": "test_writer",
-      "model_env": "STEWARD_SPECIALIST_TEST_WRITER_MODEL"
+      "pool": "steward-qwen38-pool",
+      "adapter": "test_writer",
+      "model": "eca61d3c-52df-4d6a-8565-e3aa0672c4a1",
+      "base_model": "Qwen/Qwen3.6-35B-A3B",
+      "win_rate": 0.4485,
+      "api_key_env": "ADAPTION_API_KEY_2",
+      "databricks_provider": "steward_adaption_acct_2"
+    },
+    "implementer": {
+      "pool": "steward-qwen38-pool",
+      "adapter": "implementer",
+      "model": "91d8228e-7244-400e-911f-deb4aa5e89a1",
+      "base_model": "Qwen/Qwen3.6-35B-A3B",
+      "win_rate": 0.6308,
+      "api_key_env": "ADAPTION_API_KEY_2",
+      "databricks_provider": "steward_adaption_acct_2"
+    },
+    "researcher": {
+      "pool": "steward-qwen38-pool",
+      "adapter": "researcher",
+      "model": "cf4d5b7a-92e2-483c-8dc5-3688fc9b6e35",
+      "base_model": "Qwen/Qwen3.6-35B-A3B",
+      "win_rate": 0.5208,
+      "api_key_env": "ADAPTION_API_KEY_3",
+      "databricks_provider": "steward_adaption_acct_3"
     },
     "reviewer_dpo": {
-      "pool": "qwen",
-      "slug": "reviewer_dpo",
-      "model_env": "STEWARD_SPECIALIST_REVIEWER_DPO_MODEL"
+      "pool": "steward-qwen38-pool",
+      "adapter": "reviewer_dpo",
+      "model": "f0619f20-3fdb-4c14-a895-ff0fb5045e5e",
+      "base_model": "Qwen/Qwen3.6-35B-A3B",
+      "win_rate": 0.474,
+      "api_key_env": "ADAPTION_API_KEY_3",
+      "databricks_provider": "steward_adaption_acct_3"
     },
     "security_reviewer_dpo": {
-      "pool": "qwen",
-      "slug": "security_reviewer_dpo",
-      "model_env": "STEWARD_SPECIALIST_SECURITY_REVIEWER_DPO_MODEL"
-    },
-    "db_migration": {
-      "pool": "qwen",
-      "slug": "db_migration",
-      "model_env": "STEWARD_SPECIALIST_DB_MIGRATION_MODEL"
-    },
-    "iac": {
-      "pool": "qwen",
-      "slug": "iac",
-      "model_env": "STEWARD_SPECIALIST_IAC_MODEL"
+      "pool": "steward-qwen38-pool",
+      "adapter": "security_reviewer_dpo",
+      "model": "35cf6a08-2405-4d0a-8fa1-5261e71d1cfe",
+      "base_model": "Qwen/Qwen3.6-35B-A3B",
+      "win_rate": 0.4758,
+      "api_key_env": "ADAPTION_API_KEY_3",
+      "databricks_provider": "steward_adaption_acct_3"
     },
     "frontend_ui": {
-      "pool": "qwen",
-      "slug": "frontend_ui",
-      "model_env": "STEWARD_SPECIALIST_FRONTEND_UI_MODEL"
+      "pool": "steward-gemma4-pool",
+      "adapter": "frontend_ui",
+      "model": "2f6c1852-ce21-49c9-abb2-43a1e44e3854",
+      "base_model": "google/gemma-4-31B-it-VLM",
+      "win_rate": 0.4958,
+      "api_key_env": "ADAPTION_API_KEY_4",
+      "databricks_provider": "steward_adaption_acct_4"
+    },
+    "iac": {
+      "pool": "steward-qwen38-pool",
+      "adapter": "iac",
+      "model": "8d833e2a-45b8-4807-821c-a45d2142df6d",
+      "base_model": "Qwen/Qwen3.6-35B-A3B",
+      "win_rate": 0.485,
+      "api_key_env": "ADAPTION_API_KEY_4",
+      "databricks_provider": "steward_adaption_acct_4"
+    },
+    "db_migration": {
+      "pool": "steward-qwen38-pool",
+      "adapter": "db_migration",
+      "model": "2cb1904b-5e23-4c56-87e0-7aafeedfac07",
+      "base_model": "Qwen/Qwen3.6-35B-A3B",
+      "win_rate": 0.4442,
+      "api_key_env": "ADAPTION_API_KEY_4",
+      "databricks_provider": "steward_adaption_acct_4"
+    },
+    "commit_pr_writer": {
+      "pool": "steward-gemma4-pool",
+      "adapter": "commit_pr_writer",
+      "model": "50961b49-fd45-49f8-964a-06ea37361e2f",
+      "base_model": "google/gemma-4-31B-it",
+      "win_rate": 0.6933,
+      "api_key_env": "ADAPTION_API_KEY_4",
+      "databricks_provider": "steward_adaption_acct_4"
+    },
+    "log_classifier": {
+      "pool": "steward-gemma4-pool",
+      "adapter": "log_classifier",
+      "model": "74d2812d-b1ee-465d-b628-aca9d3a09093",
+      "base_model": "google/gemma-4-31B-it",
+      "win_rate": 0.6642,
+      "api_key_env": "ADAPTION_API_KEY_4",
+      "databricks_provider": "steward_adaption_acct_4"
     }
   }
 }
